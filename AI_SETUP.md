@@ -8,7 +8,7 @@ GitHub Pages serves static files and cannot run `/api/analyze`. Deploy the sourc
 
 1. Import `kalzhan001/komekshi-ai` in Vercel and select branch `gemini-backend`.
 2. In the Vercel project settings, add `GEMINI_API_KEY` as a **Secret** environment variable. Use a new key; the key shared in chat should be revoked first.
-3. Add `GEMINI_MODEL=gemini-3.5-flash-lite` and `APP_ORIGIN=https://<your-production-domain>`.
+3. Add `GEMINI_MODEL=gemini-3.5-flash-lite`, `APP_ORIGIN=https://<your-production-domain>`, and `VITE_ENABLE_GEMINI=true`.
 4. Redeploy. The API route and Vite build are configured in `vercel.json`.
 
 The app asks visitors before sending symptom text to Google Gemini. It requests only a possible specialist direction and a short explanation; emergency warnings and self-care steps remain local and curated.

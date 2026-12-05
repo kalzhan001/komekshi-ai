@@ -6,7 +6,8 @@ import {
 
 type Lang = "kk" | "ru";
 type Specialty = "dental" | "eye" | "ent" | "skin" | "stomach" | "bone" | "neuro" | "allergy" | "lung" | "general";
-type GuideKey = "local" | "headache" | "fever" | "cough" | "dental";
+type GuideKey = "local" | "headache" | "fever" | "cough" | "dental" | "stomach" | "eye" | "skin" | "ear";
+type AdviceKey = Exclude<GuideKey, "local">;
 type Analysis = { specialist: string; reason: string; urgent: boolean; steps: string[]; sources: GuideKey[] };
 type AnalysisSource = "gemini" | "local" | "fallback";
 
@@ -41,7 +42,7 @@ const copy = {
     emergencyText: "Тыныс алу қиындаса, адам есінен танса не құрысса, ерні көгерсе немесе мойны сірессе, дереу ересекке айт та 103 не 112-ге хабарлас.",
     call103: "103 нөміріне қоңырау шалу", call112: "112 нөміріне қоңырау шалу",
     emptyError: "Алдымен мазалап тұрған белгіні жаз.",
-    nextStepsTitle: "Қазір не істеуге болады",
+    nextStepsTitle: "Дәрігерге барғанға дейін не істеуге болады",
     sourceTitle: "Ақпарат көздері",
     sourceNames: {
       local: "ҚР денсаулық сақтау басқармасы: ЖРВИ кезіндегі қадамдар",
@@ -49,6 +50,10 @@ const copy = {
       fever: "NHS: балалар мен жасөспірімдердегі қызу",
       cough: "NHS: жөтел кезіндегі күтім",
       dental: "NHS: тіс ауруы кезіндегі күтім",
+      stomach: "NHS: іштің ауыруы",
+      eye: "NHS: көздің ауыруы",
+      skin: "NHS: балалардағы бөртпе",
+      ear: "NHS: құлақтың ауыруы",
     },
     advice: {
       general: ["Демалып, суды аз-аздан іш.", "Белгілер қашан басталғанын және қызуыңды өлшесең нәтижесін жазып қой.", "18-ге толмаған болсаң, сенетін ересекке айт."],
@@ -56,6 +61,10 @@ const copy = {
       fever: ["Демалып, сұйықтықты жиі іш; бөлмені желдетіп, үстіңе тым қалың киінбе.", "Температура мен тынысыңды бақыла; жағдайың нашарласа, ересекке айт."],
       cough: ["Демалып, сұйықтық іш.", "Қызуың болса немесе өзіңді нашар сезінсең, үйде қалып, жақындармен арақашықтық сақта."],
       dental: ["Жұмсақ тағам же, ауырған тіс жақпен шайнама; өте тәтті, ыстық не суық тағамнан сақтан.", "Бет не жақ ісінсе, қызу көтерілсе немесе жұтыну қиындаса, ересекке айтып, стоматолог көмегін ізде."],
+      stomach: ["Ауырсыну қашан басталғанын, қай жері ауыратынын және басқа белгілерді жазып қой; сенетін ересекке айт."],
+      eye: ["Көзіңді уқалама және өз бетіңше ештеңе тамызба. Көруің өзгерсе не ауырсыну күшейсе, ересекке бірден айт."],
+      skin: ["Бөртпені қасымауға тырыс; қашан басталып, қай жерге тарағанын жаз. Сенетін ересекке көрсет."],
+      ear: ["Құлаққа таяқша не басқа зат салма. Ауырсыну немесе құлақтан сұйықтық ағуы болса, ересекке айт."],
     },
     disclaimer: "Бұл — мәтіндегі сөздерге негізделген бастапқы бағыт қана. Диагнозды медицина маманы қояды.",
     safetyEyebrow: "ҚАУІПСІЗДІК БІРІНШІ ОРЫНДА", safetyTitle: "Сенімді ақпарат. Жауапты қадам.",
@@ -110,7 +119,7 @@ const copy = {
     emergencyText: "Если трудно дышать, человек потерял сознание или начались судороги, посинели губы либо скована шея — сразу скажи взрослому и позвони 103 или 112.",
     call103: "Позвонить 103", call112: "Позвонить 112",
     emptyError: "Сначала опиши, что тебя беспокоит.",
-    nextStepsTitle: "Что можно сделать сейчас",
+    nextStepsTitle: "Что можно сделать до визита к врачу",
     sourceTitle: "Источники информации",
     sourceNames: {
       local: "gov.kz: что делать при ОРВИ",
@@ -118,6 +127,10 @@ const copy = {
       fever: "NHS: температура у детей и подростков",
       cough: "NHS: помощь при кашле",
       dental: "NHS: помощь при зубной боли",
+      stomach: "NHS: боль в животе",
+      eye: "NHS: боль в глазу",
+      skin: "NHS: сыпь у детей",
+      ear: "NHS: боль в ухе",
     },
     advice: {
       general: ["Отдохни и пей воду небольшими порциями.", "Запиши, когда начались симптомы и какая температура, если ты её измерил(а).", "Если тебе нет 18 лет, расскажи взрослому, которому доверяешь."],
@@ -125,6 +138,10 @@ const copy = {
       fever: ["Отдыхай и чаще пей жидкость; проветри комнату и не укутывайся слишком тепло.", "Следи за температурой и дыханием; если становится хуже, скажи взрослому."],
       cough: ["Отдыхай и пей достаточно жидкости.", "Если есть температура или ты плохо себя чувствуешь, останься дома и ограничь близкие контакты."],
       dental: ["Ешь мягкую пищу и не жуй больной стороной; избегай очень сладкой, горячей и холодной еды.", "Если опухли лицо или челюсть, поднялась температура или трудно глотать, скажи взрослому и ищи стоматологическую помощь."],
+      stomach: ["Запиши, когда началась боль, где именно болит и какие есть другие симптомы; расскажи взрослому, которому доверяешь."],
+      eye: ["Не три глаз и не закапывай ничего самостоятельно. Если изменилось зрение или боль усиливается, сразу скажи взрослому."],
+      skin: ["Постарайся не расчёсывать сыпь; запиши, когда она появилась и где распространяется. Покажи её взрослому, которому доверяешь."],
+      ear: ["Не вставляй в ухо ватные палочки или другие предметы. Если болит или из уха выделяется жидкость, скажи взрослому."],
     },
     disclaimer: "Это только предварительная подсказка по словам в тексте. Диагноз ставит медицинский специалист.",
     safetyEyebrow: "БЕЗОПАСНОСТЬ — ПРЕЖДЕ ВСЕГО", safetyTitle: "Понятная информация. Ответственный шаг.",
@@ -152,6 +169,7 @@ const copy = {
 } as const;
 
 type Copy = (typeof copy)[Lang];
+const geminiEnabled = import.meta.env.VITE_ENABLE_GEMINI === "true";
 const keywords: Record<Specialty, string[]> = {
   dental: ["тіс", "зуб", "десн", "стомат"],
   eye: ["көз", "глаз", "зрение", "көру"],
@@ -172,7 +190,12 @@ const healthLinks: Record<GuideKey, string> = {
   fever: "https://www.nhs.uk/symptoms/fever-in-children/",
   cough: "https://www.nhs.uk/symptoms/cough/",
   dental: "https://www.nhs.uk/symptoms/toothache/",
+  stomach: "https://www.nhs.uk/symptoms/stomach-ache/",
+  eye: "https://www.nhs.uk/symptoms/eye-pain/",
+  skin: "https://www.nhs.uk/symptoms/rashes-babies-and-children/",
+  ear: "https://www.nhs.uk/symptoms/earache/",
 };
+const approvedGuidanceKeys: AdviceKey[] = ["headache", "fever", "cough", "dental", "stomach", "eye", "skin", "ear"];
 function analyze(text: string, lang: Lang): Analysis {
   const normalized = text.toLocaleLowerCase().replaceAll("ё", "е");
   const urgent = redFlags.some((term) => normalized.includes(term));
@@ -182,26 +205,42 @@ function analyze(text: string, lang: Lang): Analysis {
   const details = copy[lang].specialties[match];
   const matched = ranked.filter(([, score]) => score > 0).map(([key]) => key);
   const tips = copy[lang].advice;
-  const hasSpecificGuide = hasFever || matched.some((key) => key === "neuro" || key === "lung" || key === "ent" || key === "dental");
+  const hasEarache = ["құлақ", "ухо", "earache", "ear pain"].some((term) => normalized.includes(term));
+  const hasSpecificGuide = hasFever || matched.length > 0;
   const steps: string[] = hasSpecificGuide ? [...tips.general.slice(1)] : [...tips.general];
   const sources: GuideKey[] = ["local"];
   if (matched.includes("neuro")) { steps.push(...(hasFever ? tips.headache.slice(1) : tips.headache)); sources.push("headache"); }
   if (hasFever) { steps.push(...tips.fever); sources.push("fever"); }
-  if (matched.some((key) => key === "lung" || key === "ent")) { steps.push(...tips.cough); sources.push("cough"); }
+  if (matched.includes("lung")) { steps.push(...tips.cough); sources.push("cough"); }
   if (matched.includes("dental")) { steps.push(...tips.dental); sources.push("dental"); }
+  if (matched.includes("stomach")) { steps.push(...tips.stomach); sources.push("stomach"); }
+  if (matched.includes("eye")) { steps.push(...tips.eye); sources.push("eye"); }
+  if (matched.includes("skin")) { steps.push(...tips.skin); sources.push("skin"); }
+  if (hasEarache) { steps.push(...tips.ear); sources.push("ear"); }
   return { specialist: details[0], reason: details[1], urgent, steps: [...new Set(steps)], sources: [...new Set(sources)] };
 }
 function mergeGeminiResult(text: string, lang: Lang, payload: unknown): Analysis {
   const base = analyze(text, lang);
   if (!payload || typeof payload !== "object") throw new Error("Invalid AI response");
-  const result = payload as { specialty?: unknown; reason?: unknown };
+  const result = payload as { specialty?: unknown; reason?: unknown; guidanceKeys?: unknown };
   const choices = Object.keys(copy[lang].specialties) as Specialty[];
   const specialty = typeof result.specialty === "string" && choices.includes(result.specialty as Specialty)
     ? result.specialty as Specialty
     : "general";
   const reason = typeof result.reason === "string" ? result.reason.trim().slice(0, 220) : "";
   if (!reason) throw new Error("Missing AI explanation");
-  return { ...base, specialist: copy[lang].specialties[specialty][0], reason };
+  const selectedGuidance = Array.isArray(result.guidanceKeys)
+    ? result.guidanceKeys.filter((key): key is AdviceKey => typeof key === "string" && approvedGuidanceKeys.includes(key as AdviceKey)).slice(0, 4)
+    : [];
+  const sources = [...new Set([...base.sources, ...selectedGuidance])];
+  const extraSteps = selectedGuidance.flatMap((key) => copy[lang].advice[key]);
+  return {
+    ...base,
+    specialist: copy[lang].specialties[specialty][0],
+    reason,
+    steps: [...new Set([...base.steps, ...extraSteps])],
+    sources,
+  };
 }
 function mapSearch(query: string) {
   return "https://2gis.kz/kyzylorda/search/" + encodeURIComponent(query);
@@ -235,7 +274,7 @@ export default function App() {
     setError(""); setPending(true);
     let nextAnalysis = analyze(trimmed, requestedLang);
     let source: AnalysisSource = "local";
-    if (geminiConsent) {
+    if (geminiEnabled && geminiConsent) {
       try {
         const response = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
           method: "POST", headers: { "Content-Type": "application/json" },
@@ -308,7 +347,9 @@ export default function App() {
       <section className="assistant-section section-wrap" id="assistant">
         <div className="section-heading"><span className="section-kicker"><Sparkles size={15} /> AI KOMEKSHI</span>
           <h2>{lang === "kk" ? <>Белгілеріңді жаз.<br /><span>Бағытыңды біл.</span></> : <>Опиши симптомы.<br /><span>Узнай, куда обратиться.</span></>}</h2>
-          <p>{lang === "kk" ? "Келісім берсең, Gemini мәтінді талдайды; келіспесең, бастапқы жергілікті бағытты қолданамыз." : "С твоего согласия Gemini разберёт текст; без согласия останется предварительная локальная подсказка."}</p>
+          <p>{geminiEnabled
+            ? lang === "kk" ? "Келісім берсең, Gemini белгілерді талдап, маман бағыты мен қауіпсіз алдын ала қадамдарды ұсынады." : "С твоего согласия Gemini разберёт симптомы и предложит направление специалиста и безопасные шаги до визита."
+            : lang === "kk" ? "Белгілер браузерде талданады. Маманды және дәрігерге дейінгі қауіпсіз қадамдарды көруге болады." : "Симптомы разбираются в браузере. Здесь можно узнать направление специалиста и безопасные шаги до визита."}</p>
         </div>
         <div className="assistant-layout">
           <form className="search-card" onSubmit={submit}>
@@ -316,7 +357,7 @@ export default function App() {
             <label htmlFor="symptoms">{t.searchLabel}</label><div className="textarea-wrap"><textarea id="symptoms" value={symptoms} maxLength={500} onChange={(e) => { setSymptoms(e.target.value); if (error) setError(""); }} placeholder={t.placeholder} /><span>{symptoms.length}/500</span></div>
             {error && <div className="form-error" role="alert">{error}</div>}
             <div className="sample-row"><span>{t.examples}:</span>{t.samples.map((example) => <button type="button" key={example} onClick={() => selectExample(example)}><Plus size={12} />{example}</button>)}</div>
-            <label className="gemini-consent"><input type="checkbox" checked={geminiConsent} onChange={(event) => setGeminiConsent(event.target.checked)} /><span>{t.geminiConsent}<small>{t.geminiDisclosure} <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{t.googlePrivacy}</a></small></span></label>
+            {geminiEnabled && <label className="gemini-consent"><input type="checkbox" checked={geminiConsent} onChange={(event) => setGeminiConsent(event.target.checked)} /><span>{t.geminiConsent}<small>{t.geminiDisclosure} <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">{t.googlePrivacy}</a></small></span></label>}
             <button className="primary-button analyze-button" type="submit" disabled={pending}>{pending ? <><span className="spinner" />{t.analyzing}</> : <><Search size={17} />{t.analyze}<ArrowRight size={16} /></>}</button>
             <p className="form-footnote"><ShieldCheck size={14} />{t.note}</p>
           </form>

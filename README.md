@@ -12,7 +12,7 @@
 
 1. Vercel ішінде `kalzhan001/komekshi-ai` репозиторийін импорттап, `gemini-backend` тармағын таңдаңыз.
 2. Vercel Project Settings → Environment Variables бетінде `GEMINI_API_KEY` мәнін Secret ретінде қосыңыз. Кілтті React коды, чат немесе GitHub-қа салмаңыз.
-3. `GEMINI_MODEL` мәнін `gemini-3.5-flash-lite` етіп, `APP_ORIGIN` мәнін жарияланған сайттың нақты `https://...` origin-іне орнатыңыз.
+3. `GEMINI_MODEL=gemini-3.5-flash-lite`, жарияланған сайттың нақты `https://...` origin-імен `APP_ORIGIN` және `VITE_ENABLE_GEMINI=true` орнатыңыз.
 4. Жаңа deployment жасаңыз.
 
 Келуші белгілерін Gemini-ге жіберуге алдын ала келісуі керек. Келісім берілмесе, сайт тек құрылғыдағы бастапқы ережелерді қолданады. Қауіпті белгілерді тексеру мен қауіпсіздік нұсқаулары Gemini-ден тәуелсіз қалады.
